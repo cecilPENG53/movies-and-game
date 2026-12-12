@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第十二碑 · THE TWELFTH STELE</title>
+<meta name="claude:search" content="An original two-minute science-fiction film trailer rendered live in 3D, about a lone surveyor, twelve alien steles and a giant armillary on a desert planet. Press Space during any shot to step into the scene and explore the same world as a first-person game with a thruster suit, then press Space again to resume the film. Dark cinematic letterboxed look with Chinese captions. Also known as an interactive trailer, playable movie, or walk-in film.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;900&display=swap" rel="stylesheet">
+<style>
+  :root { --bar: 0px; --ink: #f3efe6; --dim: rgba(243,239,230,.56); --faint: rgba(243,239,230,.28); --cy: #a9e9ff;
+    --serif: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", "SimSun", serif;
+    --sans: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, -apple-system, "Segoe UI", sans-serif; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; color: var(--ink); font-family: var(--sans);
+    user-select: none; -webkit-user-select: none; -webkit-font-smoothing: antialiased; }
+  #view { position: fixed; inset: 0; width: 100%; height: 100%; display: block; outline: none; }
+  kbd { font-family: var(--sans); font-size: .82em; letter-spacing: .12em; padding: .28em .7em; margin-right: .8em; border: 1px solid currentColor; border-radius: 3px; opacity: .92; }
+
+  /* letterbox */
+  .bar { position: fixed; left: 0; right: 0; height: var(--bar); background: #000; z-index: 5; transition: transform 1s cubic-bezier(.7,0,.2,1); }
+  #bar-top { top: 0; } #bar-bot { bottom: 0; }
+  body[data-mode="game"] #bar-top { transform: translateY(-101%); }
+  body[data-mode="game"] #bar-bot { transform: translateY(101%); }
+  body[data-mode="boot"] .bar { transform: none; }
+
+  /* film overlay */
+  #film-ui, #game-ui { position: fixed; inset: 0; pointer-events: none; transition: opacity .7s ease; }
+  #film-ui { z-index: 6; } #game-ui { z-index: 7; opacity: 0; }
+  body[data-mode="game"] #film-ui { opacity: 0; } body[data-mode="game"] #game-ui { opacity: 1; }
+  body[data-mode="boot"] #film-ui { opacity: 0; }
+  .cap { position: absolute; opacity: 0; will-change: opacity, transform; }
+  .cap.card, .cap.title { left: 0; right: 0; top: 50%; transform: translateY(-50%); text-align: center; }
+  .cap.card .c-main { font-family: var(--serif); font-weight: 500; font-size: clamp(20px, 3.1vw, 52px); letter-spacing: .44em; text-indent: .44em; line-height: 1.75; text-shadow: 0 0 34px rgba(0,0,0,.75), 0 2px 6px rgba(0,0,0,.5); }
+  .cap.card .c-small { margin-top: 1.5em; font-size: clamp(8px, .74vw, 12px); letter-spacing: .52em; text-indent: .52em; color: var(--dim); text-shadow: 0 0 12px rgba(0,0,0,.9); }
+  .cap.sub { left: 0; right: 0; bottom: calc(var(--bar) + 5.5vh); text-align: center; font-family: var(--serif); font-size: clamp(14px, 1.5vw, 24px); letter-spacing: .16em; text-shadow: 0 1px 14px rgba(0,0,0,.95), 0 0 3px rgba(0,0,0,.8); }
+  .cap.sub i { font-style: normal; color: var(--cy); opacity: .85; margin-right: .5em; font-family: var(--sans); font-size: .8em; }
+  .cap.loc { left: 6vw; bottom: calc(var(--bar) + 6.5vh); }
+  .cap.loc .c-main { font-size: clamp(15px, 1.7vw, 27px); letter-spacing: .56em; font-weight: 300; text-shadow: 0 0 16px rgba(0,0,0,.8); }
+  .cap.loc .c-main::before { content: ""; display: block; width: 2.2em; height: 1px; background: var(--ink); margin-bottom: 1em; opacity: .7; }
+  .cap.loc .c-small { margin-top: .9em; font-size: clamp(9px, .8vw, 12px); letter-spacing: .3em; color: var(--dim); text-shadow: 0 0 10px rgba(0,0,0,.9); }
+  .cap.title .t-main { font-family: var(--serif); font-weight: 900; font-size: clamp(40px, 8.2vw, 138px); letter-spacing: .5em; text-indent: .5em; line-height: 1.1;
+    background: linear-gradient(180deg, #fff 20%, #cfe9f5 60%, #7fa9bd); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 0 30px rgba(140,210,255,.45)); }
+  .cap.title .t-rule { width: min(42vw, 560px); height: 1px; margin: 2.6vh auto 2.2vh; background: linear-gradient(90deg, transparent, var(--ink), transparent); }
+  .cap.title .t-en { font-size: clamp(9px, 1vw, 15px); letter-spacing: 1.15em; text-indent: 1.15em; color: var(--dim); }
+  .slate { position: absolute; bottom: max(13px, calc(var(--bar) * .5 - 5px)); font-size: 10.5px; letter-spacing: .32em; color: var(--dim); font-variant-numeric: tabular-nums; text-shadow: 0 0 8px #000; }
+  #shot-label { left: 3.2vw; } #shot-no { color: var(--ink); margin-right: 1em; }
+  #timecode { right: 3.2vw; }
+  #hint-film { left: 50%; transform: translateX(-50%); color: var(--ink); pointer-events: auto; cursor: pointer; animation: breathe 3.4s ease-in-out infinite; white-space: nowrap; }
+  @keyframes breathe { 0%, 100% { opacity: .5; } 50% { opacity: 1; } }
+  .muted #timecode::after { content: " · 静音"; }
+
+  /* timeline */
+  #timeline { position: fixed; left: 0; right: 0; bottom: 0; height: 16px; z-index: 9; cursor: pointer; transition: opacity .6s; }
+  body[data-mode="boot"] #timeline { opacity: 0; pointer-events: none; }
+  #tl-track { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: rgba(255,255,255,.13); transition: height .2s; }
+  #timeline:hover #tl-track { height: 5px; }
+  #tl-fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: var(--ink); }
+  body[data-mode="game"] #tl-fill { background: var(--cy); }
+  #tl-ticks .seg { position: absolute; top: 0; bottom: 0; border-left: 1px solid rgba(0,0,0,.85); }
+  #tl-tip { position: absolute; bottom: 18px; transform: translateX(-50%); font-size: 10.5px; letter-spacing: .2em; white-space: nowrap; padding: 5px 10px; background: rgba(0,0,0,.72); border: 1px solid var(--faint); opacity: 0; transition: opacity .2s; pointer-events: none; }
+  #timeline:hover #tl-tip { opacity: 1; }
+
+  /* game hud */
+  #cross { position: absolute; left: 50%; top: 50%; width: 5px; height: 5px; margin: -2.5px; border-radius: 50%; background: var(--ink); opacity: .75; box-shadow: 0 0 0 1px rgba(0,0,0,.35); }
+  #hud-tl { position: absolute; left: 3.2vw; top: 4.2vh; text-shadow: 0 0 12px rgba(0,0,0,.85); }
+  #loc { font-family: var(--serif); font-size: clamp(18px, 1.9vw, 30px); letter-spacing: .32em; }
+  #loc-sub { margin-top: .7em; font-size: 10.5px; letter-spacing: .34em; color: var(--dim); }
+  #pause-at { margin-top: 1.5em; font-size: 10.5px; letter-spacing: .2em; color: var(--cy); opacity: .8; }
+  #compass { position: absolute; left: 50%; top: 3.6vh; width: 420px; max-width: 60vw; height: 30px; transform: translateX(-50%); overflow: hidden;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 25%, #000 75%, transparent); mask-image: linear-gradient(90deg, transparent, #000 25%, #000 75%, transparent); }
+  #compass-strip { position: absolute; left: calc(50% - 720px); top: 0; height: 100%; width: 2880px; }
+  #compass .mk { position: absolute; top: 0; width: 60px; margin-left: -30px; text-align: center; font-size: 11px; letter-spacing: .1em; color: var(--dim); padding-top: 12px; text-shadow: 0 0 6px #000; }
+  #compass .mk::before { content: ""; position: absolute; left: 50%; top: 0; width: 1px; height: 5px; background: var(--faint); }
+  #compass .mk.big { color: var(--ink); } #compass .mk.big::before { height: 9px; background: var(--ink); }
+  #compass > i { position: absolute; left: 50%; bottom: 0; width: 0; height: 0; margin-left: -4px; border: 4px solid transparent; border-bottom-color: var(--cy); }
+  #stat { position: absolute; right: 3.2vw; top: 4.4vh; text-align: right; font-size: 10.5px; letter-spacing: .26em; color: var(--dim); font-variant-numeric: tabular-nums; text-shadow: 0 0 8px #000; }
+  #stat span { display: block; margin-bottom: .75em; } #stat span:first-child { color: var(--cy); }
+  #prompt { position: absolute; left: 50%; top: 58%; transform: translateX(-50%) translateY(8px); font-size: 13px; letter-spacing: .24em; white-space: nowrap; padding: 10px 18px; background: rgba(0,0,0,.42); border: 1px solid var(--faint); backdrop-filter: blur(6px); opacity: 0; transition: opacity .25s, transform .25s; }
+  #prompt.on { opacity: 1; transform: translateX(-50%); }
+  #card { position: absolute; left: 3.2vw; bottom: 9vh; width: min(430px, 80vw); padding: 20px 24px 22px; background: linear-gradient(180deg, rgba(4,8,12,.72), rgba(4,8,12,.5)); border-left: 2px solid var(--cy); backdrop-filter: blur(8px); opacity: 0; transform: translateY(10px); transition: opacity .45s, transform .45s; }
+  #card.on { opacity: 1; transform: none; }
+  #card-en { font-size: 9.5px; letter-spacing: .42em; color: var(--cy); }
+  #card-title { margin: .55em 0 .7em; font-family: var(--serif); font-size: 21px; letter-spacing: .2em; }
+  #card-body { font-size: 13.5px; line-height: 1.95; letter-spacing: .06em; color: rgba(243,239,230,.86); }
+  #notice { position: absolute; left: 50%; top: 22%; transform: translateX(-50%); font-family: var(--serif); font-size: clamp(14px, 1.5vw, 22px); letter-spacing: .3em; white-space: nowrap; text-shadow: 0 0 16px rgba(0,0,0,.9); opacity: 0; transition: opacity .6s; }
+  #notice.on { opacity: 1; }
+  .wp { position: absolute; left: 0; top: 0; width: 0; height: 0; transition: opacity .3s; }
+  .wp i { position: absolute; left: -4px; top: -4px; width: 8px; height: 8px; border: 1px solid var(--cy); transform: rotate(45deg); box-shadow: 0 0 8px rgba(120,220,255,.5); }
+  .wp b, .wp span { position: absolute; left: 0; transform: translateX(-50%); white-space: nowrap; font-weight: 400; text-shadow: 0 0 8px #000, 0 0 2px #000; }
+  .wp b { top: -27px; font-size: 11px; letter-spacing: .22em; } .wp span { top: 10px; font-size: 9.5px; letter-spacing: .14em; color: var(--dim); font-variant-numeric: tabular-nums; }
+  .wp.off b { display: none; }
+  #controls { position: absolute; right: 3.2vw; bottom: 5.4vh; text-align: right; font-size: 10px; letter-spacing: .22em; line-height: 2.1; color: var(--dim); text-shadow: 0 0 8px #000; }
+  #controls em { font-style: normal; color: var(--ink); margin-right: .5em; }
+  #hint-game { position: absolute; left: 50%; bottom: 5.4vh; transform: translateX(-50%); font-size: 10.5px; letter-spacing: .32em; white-space: nowrap; pointer-events: auto; cursor: pointer; text-shadow: 0 0 8px #000; }
+  body:not([data-mode="game"]) #hint-game { pointer-events: none; }
+  #lock-hint { position: absolute; left: 50%; top: 63.5%; transform: translateX(-50%); font-size: 10px; letter-spacing: .3em; color: var(--dim); white-space: nowrap; text-shadow: 0 0 8px #000; }
+  .locked #lock-hint { display: none; }
+  #mode-tag { display: none; }
+
+  /* start screen */
+  #start { position: fixed; inset: 0; z-index: 20; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+    background: radial-gradient(ellipse at 50% 42%, rgba(0,0,0,.38), rgba(0,0,0,.86) 70%); transition: opacity 1.4s ease, visibility 0s 1.4s; }
+  #start.gone { opacity: 0; visibility: hidden; pointer-events: none; }
+  #start .pre { font-size: 10.5px; letter-spacing: .62em; text-indent: .62em; color: var(--dim); }
+  #start h1 { margin: 3.2vh 0 0; font-family: var(--serif); font-weight: 900; font-size: clamp(44px, 8vw, 128px); letter-spacing: .46em; text-indent: .46em; line-height: 1.1;
+    background: linear-gradient(180deg, #fff 20%, #d9cdb8 62%, #8f7c63); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  #start .en { margin-top: 2.2vh; font-size: clamp(9px, 1vw, 14px); letter-spacing: 1.1em; text-indent: 1.1em; color: var(--dim); }
+  #start .tag { margin-top: 5vh; font-family: var(--serif); font-size: clamp(13px, 1.3vw, 19px); letter-spacing: .3em; line-height: 2.1; color: rgba(243,239,230,.84); }
+  #btn-start { margin-top: 5.4vh; padding: 15px 46px 15px 52px; font: inherit; font-size: 13px; letter-spacing: .6em; color: var(--ink); background: rgba(255,255,255,.03); border: 1px solid rgba(243,239,230,.6); cursor: pointer;
+    opacity: 0; pointer-events: none; transition: opacity .8s, background .25s, color .25s; }
+  #start.ready #btn-start { opacity: 1; pointer-events: auto; }
+  #btn-start:hover { background: var(--ink); color: #000; }
+  #start-status { height: 1.4em; margin-top: 2.6vh; font-size: 10.5px; letter-spacing: .4em; color: var(--dim); animation: breathe 1.6s ease-in-out infinite; }
+  #start .how { position: absolute; bottom: 5vh; left: 0; right: 0; font-size: 10px; letter-spacing: .3em; line-height: 2.3; color: var(--faint); }
+  #start .how b { font-weight: 400; color: var(--dim); }
+</style>
+</head>
+<body data-mode="boot">
+<canvas id="view" tabindex="0"></canvas>
+<div class="bar" id="bar-top"></div><div class="bar" id="bar-bot"></div>
+
+<div id="film-ui">
+  <div id="captions"></div>
+  <div class="slate" id="shot-label"><span id="shot-no">01</span><span id="shot-name"></span></div>
+  <div class="slate" id="hint-film"><kbd>SPACE</kbd>走进这个镜头</div>
+  <div class="slate" id="timecode">00:00 / 02:00</div>
+</div>
+
+<div id="game-ui">
+  <div id="waypoints"></div>
+  <div id="cross"></div>
+  <div id="hud-tl"><div id="loc">TESSERA-9</div><div id="loc-sub"></div><div id="pause-at"></div></div>
+  <div id="compass"><div id="compass-strip"></div><i></i></div>
+  <div id="stat"></div>
+  <div id="notice"></div>
+  <div id="prompt"></div>
+  <div id="lock-hint">点击画面锁定视角 · 或按住拖动</div>
+  <div id="card"><div id="card-en"></div><div id="card-title"></div><div id="card-body"></div></div>
+  <div id="controls"><em>W A S D</em>移动<br><em>鼠标</em>视角<br><em>SHIFT</em>加速<br><em>F</em>推进器 开 / 关<br><em>R / C</em>升 / 降<br><em>E</em>交互</div>
+  <div id="hint-game"><kbd>SPACE</kbd>回到电影</div>
+  <span id="mode-tag"></span>
+</div>
+
+<div id="timeline"><div id="tl-track"><div id="tl-fill"></div><div id="tl-ticks"></div></div><div id="tl-tip"></div></div>
+
+<div id="start">
+  <div class="pre">一部可以走进去的预告片</div>
+  <h1>第十二碑</h1>
+  <div class="en">THE TWELFTH STELE</div>
+  <div class="tag">十一个文明来过这里。<br>第十二座碑，还是空的。</div>
+  <button id="btn-start">开始放映</button>
+  <div id="start-status">正在生成世界</div>
+  <div class="how"><b>SPACE</b> 在任意镜头走进电影 · 再按一次回到电影　　<b>← →</b> 切换镜头　　<b>M</b> 静音<br>建议佩戴耳机 · 全屏观看</div>
+</div>
+
+<script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js" } }</script>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
