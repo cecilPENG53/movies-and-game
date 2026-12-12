@@ -17,7 +17,7 @@
 | 版本 | 作品 | 在线体验 | 源代码 |
 |---|---|---|---|
 | Claude | 第十二碑 · THE TWELFTH STELE | [打开](https://cecilpeng53.github.io/movies-and-game/claude/) | [claude/](claude/) |
-| GPT | 待加入 | — | `gpt/` |
+| GPT | 回声海 · ECHO TIDE | [打开](https://cecilpeng53.github.io/movies-and-game/gpt/) | [gpt/](gpt/) |
 
 每个版本各占一个目录，互不依赖，目录内有各自的 README。
 
